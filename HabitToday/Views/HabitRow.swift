@@ -10,12 +10,14 @@ import SwiftUI
 /// so VoiceOver reads it as one control with a clear state.
 struct HabitRow: View {
     let habit: Habit
+    let day: Date
     let onToggle: () -> Void
 
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 30
+    private var completedAt: Date? { habit.completion(on: day) }
+    private var isDone: Bool { completedAt != nil }
 
     private var subtitle: String {
-        if let completedAt = habit.completedAt {
+        if let completedAt {
             return "Done at \(completedAt.formatted(date: .omitted, time: .shortened))"
         }
         return habit.detail
@@ -24,12 +26,7 @@ struct HabitRow: View {
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: 14) {
-                Image(systemName: habit.symbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: iconSize, height: iconSize)
-                    .background(habit.tint.gradient, in: .rect(cornerRadius: 8))
-                    .accessibilityHidden(true)
+                HabitIcon(symbol: habit.symbol, tint: habit.tint.color)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(habit.name)
@@ -41,9 +38,9 @@ struct HabitRow: View {
 
                 Spacer(minLength: 8)
 
-                Image(systemName: habit.isDone ? "checkmark.circle.fill" : "circle")
+                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(habit.isDone ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isDone ? Color.accentColor : Color.secondary)
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
             }
@@ -52,15 +49,15 @@ struct HabitRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(habit.name)
-        .accessibilityValue(habit.isDone ? "Done" : "Not done")
-        .accessibilityHint(habit.isDone ? "Marks this habit as not done." : "Marks this habit as done.")
+        .accessibilityValue(isDone ? "Done" : "Not done")
+        .accessibilityHint(isDone ? "Marks this habit as not done." : "Marks this habit as done.")
     }
 }
 
 #Preview {
     List {
-        HabitRow(habit: HabitStore.sample[0]) {}
-        HabitRow(habit: HabitStore.sample[2]) {}
+        HabitRow(habit: HabitStore.sample[0], day: .now) {}
+        HabitRow(habit: HabitStore.sample[2], day: .now) {}
     }
     .listStyle(.insetGrouped)
 }

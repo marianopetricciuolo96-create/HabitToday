@@ -15,6 +15,7 @@ struct AddHabitView: View {
     @State private var detail = ""
     @State private var period: DayPeriod = .morning
     @State private var symbol = "star.fill"
+    @State private var tint: HabitTint = .teal
 
     private struct IconOption: Identifiable {
         let symbol: String
@@ -41,7 +42,10 @@ struct AddHabitView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
+                    HStack(spacing: 14) {
+                        HabitIcon(symbol: symbol, tint: tint.color)
+                        TextField("Name", text: $name)
+                    }
                     TextField("Goal, for example 10 minutes", text: $detail)
                 }
 
@@ -73,6 +77,32 @@ struct AddHabitView: View {
                     }
                     .padding(.vertical, 4)
                 }
+
+                Section("Color") {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 12) {
+                        ForEach(HabitTint.allCases) { option in
+                            Button {
+                                tint = option
+                            } label: {
+                                Circle()
+                                    .fill(option.color.gradient)
+                                    .frame(width: 30, height: 30)
+                                    .overlay {
+                                        if tint == option {
+                                            Image(systemName: "checkmark")
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(.white)
+                                        }
+                                    }
+                                    .frame(width: 44, height: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(option.name)
+                            .accessibilityAddTraits(tint == option ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
             }
             .navigationTitle("New Habit")
             .navigationBarTitleDisplayMode(.inline)
@@ -83,7 +113,7 @@ struct AddHabitView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
                         store.add(Habit(name: trimmedName, detail: detail, symbol: symbol,
-                                        tint: .accentColor, period: period))
+                                        tint: tint, period: period))
                         dismiss()
                     }
                     .disabled(trimmedName.isEmpty)
@@ -95,5 +125,5 @@ struct AddHabitView: View {
 
 #Preview {
     AddHabitView()
-        .environment(HabitStore())
+        .environment(HabitStore(previewHabits: HabitStore.sample))
 }

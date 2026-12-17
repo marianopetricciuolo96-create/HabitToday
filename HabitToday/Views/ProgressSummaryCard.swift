@@ -8,6 +8,7 @@ import SwiftUI
 
 /// The calm, encouraging summary at the top of the Today screen.
 struct ProgressSummaryCard: View {
+    let day: Date
     let done: Int
     let total: Int
 
@@ -43,7 +44,7 @@ struct ProgressSummaryCard: View {
             .frame(width: ringSize, height: ringSize)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(Date.now, format: .dateTime.weekday(.wide).month(.wide).day())
+                Text(day, format: .dateTime.weekday(.wide).month(.wide).day())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(message)
@@ -58,7 +59,7 @@ struct ProgressSummaryCard: View {
 
 #Preview {
     List {
-        ProgressSummaryCard(done: 2, total: 4)
+        ProgressSummaryCard(day: .now, done: 2, total: 4)
     }
     .listStyle(.insetGrouped)
 }

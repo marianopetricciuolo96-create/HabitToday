@@ -26,5 +26,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(HabitStore())
+        .environment(HabitStore(previewHabits: HabitStore.sample))
 }
